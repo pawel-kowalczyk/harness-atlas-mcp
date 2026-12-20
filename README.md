@@ -1,8 +1,8 @@
 # Harness Atlas — MCP server
 
 A remote [Model Context Protocol](https://modelcontextprotocol.io) server for sourcing
-**wire harnesses and cable assemblies**. It answers two questions an agent cannot answer from
-general web knowledge: *who manufactures this*, and *what part can replace this one*.
+**wire harnesses and cable assemblies**. Search manufacturers, individual production sites,
+or equipment vendors, and cross-reference component part numbers.
 
 Hosted, public, no API key, nothing to install.
 
@@ -41,6 +41,35 @@ Search the directory of wire-harness and cable-assembly manufacturers. All param
 
 Returns name, HQ country and city, website, industries served, plant count, capabilities and a
 profile URL.
+
+### `find_plant`
+
+Search individual published production sites. Combine both filters to match the
+country and a capability at the same plant.
+
+| Parameter | Type | Notes |
+|---|---|---|
+| `country` | string | Production country, case-insensitive. UK, US, and USA are accepted. |
+| `capability` | enum | Uses the same keys as `find_manufacturer`, applied to the individual plant. |
+| `limit` | integer | 1–50, default 20 |
+
+Returns the site's name, city, country, direct profile URL, listed capabilities,
+and its company profile. The `sources` object contains the available company
+listing source and manufacturer website URLs. Company references may not document
+each plant capability. Offices, unpublished listings, and equipment vendors
+are excluded.
+
+Example arguments for plants in Poland with listed overmolding capability
+
+```json
+{"country":"Poland","capability":"overmolding","limit":5}
+```
+
+### `search_equipment_suppliers`
+
+Find production and test equipment vendors by equipment category, country of
+presence, or name. Results include categories and listed locations, with source
+links and verification dates where available.
 
 ### `find_alternative`
 
@@ -95,8 +124,7 @@ curl -s -X POST https://harnessatlas.com/api/mcp \
 
 ## The data, honestly
 
-- **513 published manufacturers, 715 plants, 65 countries.** Coverage is deepest in Europe,
-  with meaningful presence in North America and Asia.
+- Coverage includes Europe, North America, and Asia. The [directory](https://harnessatlas.com/directory) shows current counts.
 - **Profiles are compiled from public sources and manufacturer self-declaration.** Independent
   verification is in progress and is not yet reflected in most listings — treat capability and
   certification claims as sourced, not audited, and follow the profile URL to the operator's own
